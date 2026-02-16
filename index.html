@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build vs. Buy Calculator — Indigo Labs</title>
+<meta name="description" content="Find out in 2 minutes if a custom-built replacement of your enterprise SaaS tool would cost less. Free ROI calculator by Indigo Labs.">
+<meta property="og:title" content="Should you build or keep renting your enterprise software?">
+<meta property="og:description" content="Free calculator: compare your SaaS costs vs. a custom-built replacement. Takes 2 minutes.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://calculator.indigo.si">
+<meta property="og:image" content="https://calculator.indigo.si/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Build vs. Buy Calculator — Indigo Labs">
+<meta name="twitter:description" content="Find out in 2 minutes if a custom-built replacement would save you money.">
+<meta name="twitter:image" content="https://calculator.indigo.si/og-image.png">
+<link rel="canonical" href="https://calculator.indigo.si">
+<link rel="icon" href="https://indigo.si/wp-content/uploads/2021/06/cropped-favicon-32x32.png" sizes="32x32">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #030712; color: #fff; min-height: 100vh; display: flex; justify-content: center; padding: 16px; }
+  .container { max-width: 720px; width: 100%; padding: 32px 0; }
+  .badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(99,102,241,.1); border: 1px solid rgba(99,102,241,.2); border-radius: 9999px; padding: 6px 16px; font-size: 13px; color: #818cf8; font-weight: 500; margin-bottom: 24px; }
+  h1 { font-size: clamp(24px,5vw,36px); font-weight: 700; margin-bottom: 10px; background: linear-gradient(to right,#fff,#9ca3af); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1.2; }
+  h2 { font-size: clamp(20px,4vw,28px); font-weight: 700; margin-bottom: 8px; }
+  h3 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+  .subtitle { color: #9ca3af; font-size: 17px; line-height: 1.5; margin-bottom: 32px; }
+  .sub2 { color: #9ca3af; margin-bottom: 28px; font-size: 15px; }
+  .text-center { text-align: center; }
+  .back-btn { background: none; border: none; color: #6b7280; cursor: pointer; font-size: 13px; margin-bottom: 20px; padding: 0; }
+  .back-btn:hover { color: #d1d5db; }
+  .step-bar { display: flex; gap: 8px; margin-bottom: 4px; }
+  .step-bar div { height: 4px; flex: 1; border-radius: 4px; }
+  .step-active { background: #6366f1; }
+  .step-inactive { background: #1f2937; }
+  .step-label { font-size: 11px; color: #6b7280; margin-bottom: 24px; display: block; }
+
+  /* Tool grid */
+  .tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap: 12px; margin-bottom: 28px; }
+  .tool-card { display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: 12px; border: 1px solid #1f2937; background: #111827; cursor: pointer; transition: all .15s; text-align: left; }
+  .tool-card:hover { border-color: #374151; }
+  .tool-card.selected { border-color: #6366f1; background: rgba(99,102,241,.1); }
+  .tool-icon { font-size: 28px; flex-shrink: 0; }
+  .tool-label { font-weight: 600; font-size: 15px; }
+  .tool-examples { font-size: 12px; color: #6b7280; margin-top: 2px; }
+
+  /* Button */
+  .btn { width: 100%; padding: 14px; border-radius: 12px; font-size: 17px; font-weight: 600; border: none; cursor: pointer; transition: all .15s; }
+  .btn-primary { background: #4f46e5; color: #fff; }
+  .btn-primary:hover { background: #6366f1; }
+  .btn-disabled { background: #1f2937; color: #4b5563; cursor: not-allowed; }
+  .btn-ghost { background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.2); }
+  .btn-ghost:hover { background: rgba(255,255,255,.2); }
+  .btn-white { background: #fff; color: #4338ca; text-decoration: none; display: inline-block; padding: 12px 24px; border-radius: 12px; font-weight: 600; font-size: 15px; }
+  .btn-white:hover { background: #f3f4f6; }
+
+  /* Panel */
+  .panel { background: #111827; border: 1px solid #1f2937; border-radius: 16px; padding: 24px; margin-bottom: 20px; }
+
+  /* Slider */
+  .slider-group { margin-bottom: 24px; }
+  .slider-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .slider-label { font-size: 13px; font-weight: 500; color: #d1d5db; }
+  .slider-value { font-size: 17px; font-weight: 700; }
+  input[type=range] { width: 100%; height: 8px; border-radius: 8px; appearance: none; -webkit-appearance: none; cursor: pointer; outline: none; }
+  input[type=range]::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #6366f1; border: 2px solid #fff; cursor: pointer; margin-top: -6px; }
+  input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #6366f1; border: 2px solid #fff; cursor: pointer; }
+  .slider-range { display: flex; justify-content: space-between; font-size: 11px; color: #6b7280; margin-top: 4px; }
+
+  /* Complexity */
+  .cx-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: 12px; }
+  .cx-card { padding: 12px; border-radius: 12px; border: 1px solid #1f2937; background: rgba(17,24,39,.5); cursor: pointer; text-align: center; transition: all .15s; }
+  .cx-card:hover { border-color: #374151; }
+  .cx-card.selected { border-color: #6366f1; background: rgba(99,102,241,.1); }
+  .cx-label { font-weight: 600; font-size: 14px; }
+  .cx-desc { font-size: 11px; color: #6b7280; margin-top: 4px; }
+
+  /* Results */
+  .hero-card { background: linear-gradient(135deg, rgba(99,102,241,.2), rgba(147,51,234,.1)); border: 1px solid rgba(99,102,241,.3); border-radius: 16px; padding: 28px; margin-bottom: 20px; }
+  .hero-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; text-align: center; }
+  @media(max-width:600px) { .hero-grid { grid-template-columns: 1fr; gap: 16px; } }
+  .hero-label { font-size: 13px; color: #9ca3af; margin-bottom: 4px; }
+  .hero-val { font-size: clamp(22px,4vw,30px); font-weight: 700; }
+  .hero-sub { font-size: 11px; color: #6b7280; margin-top: 4px; }
+  .text-green { color: #34d399; }
+
+  /* Bars */
+  .year-block { margin-bottom: 16px; }
+  .year-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .year-label { font-size: 14px; font-weight: 500; color: #d1d5db; }
+  .year-saving { font-size: 12px; font-weight: 600; }
+  .bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .bar-type { font-size: 11px; color: #6b7280; width: 50px; text-align: right; flex-shrink: 0; }
+  .bar-track { flex: 1; background: #1f2937; border-radius: 9999px; height: 20px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 9999px; display: flex; align-items: center; padding-left: 8px; min-width: 60px; transition: width .5s; }
+  .bar-fill span { font-size: 11px; font-weight: 500; white-space: nowrap; }
+  .bar-saas { background: rgba(239,68,68,.7); }
+  .bar-custom { background: rgba(99,102,241,.7); }
+  .legend { display: flex; gap: 24px; margin-top: 20px; padding-top: 16px; border-top: 1px solid #1f2937; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #9ca3af; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Includes */
+  .includes-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(240px,1fr)); gap: 10px; }
+  .includes-item { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #d1d5db; }
+  .check { color: #34d399; }
+
+  /* CTA */
+  .cta-card { background: linear-gradient(to right,#4f46e5,#7c3aed); border-radius: 16px; padding: 32px; text-align: center; margin-bottom: 24px; }
+  .cta-card h3 { font-size: clamp(18px,3vw,22px); margin-bottom: 8px; }
+  .cta-card p { color: rgba(199,210,254,1); margin-bottom: 20px; font-size: 14px; line-height: 1.5; }
+  .cta-buttons { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .footer-text { text-align: center; font-size: 11px; color: #374151; margin-top: 12px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="container" id="app"></div>
+
+<script>
+const TOOLS = [
+  { id:"crm", label:"CRM", icon:"👥", ex:"Salesforce, HubSpot, Dynamics 365" },
+  { id:"workflow", label:"Workflow / BPM", icon:"⚙️", ex:"ServiceNow, Monday.com, Jira" },
+  { id:"erp", label:"ERP Module", icon:"📊", ex:"SAP module, Oracle, NetSuite" },
+  { id:"reporting", label:"Reporting / BI", icon:"📈", ex:"Tableau, Power BI Premium, Looker" },
+  { id:"portal", label:"Customer Portal", icon:"🌐", ex:"Custom portal, Zendesk, Intercom" },
+  { id:"compliance", label:"Compliance / Approvals", icon:"✅", ex:"DocuSign CLM, Compliance tools" },
+  { id:"other", label:"Other SaaS Tool", icon:"📦", ex:"Any enterprise SaaS" }
+];
+const CX = [
+  { id:"low", label:"Simple", desc:"Basic CRUD, few integrations, <10 roles", mult:0.6 },
+  { id:"medium", label:"Medium", desc:"Moderate logic, some integrations, 10–30 roles", mult:1.0 },
+  { id:"high", label:"Complex", desc:"Complex workflows, many integrations, 30+ roles", mult:1.6 }
+];
+
+let state = { step:0, tool:null, annualCost:150000, seats:50, usage:25, complexity:"medium", customization:30000 };
+const $=id=>document.getElementById(id);
+const app=$("app");
+const fmt=n=>"€"+n.toLocaleString("en");
+
+function render(){
+  if(state.step===0) renderStep0();
+  else if(state.step===1) renderStep1();
+  else renderResults();
+}
+
+function renderStep0(){
+  app.innerHTML=`
+    <div class="text-center"><div class="badge">Free Assessment Tool</div></div>
+    <div class="text-center"><h1>Should you build or keep renting?</h1></div>
+    <p class="subtitle text-center">Find out in 2 minutes what a custom replacement of your enterprise SaaS tool would cost — and how much you'd save.</p>
+    <p class="slider-label" style="margin-bottom:12px;font-weight:500">What type of tool are you evaluating?</p>
+    <div class="tool-grid">${TOOLS.map(t=>`
+      <div class="tool-card${state.tool===t.id?" selected":""}" data-tool="${t.id}">
+        <span class="tool-icon">${t.icon}</span>
+        <div><div class="tool-label">${t.label}</div><div class="tool-examples">${t.ex}</div></div>
+      </div>`).join("")}
+    </div>
+    <button class="btn ${state.tool?"btn-primary":"btn-disabled"}" id="next0" ${state.tool?"":"disabled"}>Continue →</button>`;
+  app.querySelectorAll(".tool-card").forEach(el=>el.onclick=()=>{ state.tool=el.dataset.tool; render(); });
+  if(state.tool) $("next0").onclick=()=>{ state.step=1; render(); };
+}
+
+function sliderBg(v,min,max){ const p=((v-min)/(max-min))*100; return `linear-gradient(to right,#6366f1 ${p}%,#374151 ${p}%)`; }
+
+function renderStep1(){
+  app.innerHTML=`
+    <button class="back-btn" id="back1">← Back</button>
+    <div class="step-bar"><div class="step-active"></div><div class="step-inactive"></div></div>
+    <span class="step-label">Step 1 of 2</span>
+    <h2>Tell us about your current tool.</h2>
+    <p class="sub2">We'll use this to estimate what a custom replacement would look like.</p>
+    <div class="panel">
+      <div class="slider-group">
+        <div class="slider-header"><span class="slider-label">Annual SaaS cost (licenses + fees)</span><span class="slider-value" id="v_cost">${fmt(state.annualCost)}</span></div>
+        <input type="range" id="s_cost" min="20000" max="1000000" step="10000" value="${state.annualCost}" style="background:${sliderBg(state.annualCost,20000,1000000)}">
+        <div class="slider-range"><span>${fmt(20000)}</span><span>${fmt(1000000)}</span></div>
+      </div>
+      <div class="slider-group">
+        <div class="slider-header"><span class="slider-label">Number of users / seats</span><span class="slider-value" id="v_seats">${state.seats}</span></div>
+        <input type="range" id="s_seats" min="5" max="500" step="5" value="${state.seats}" style="background:${sliderBg(state.seats,5,500)}">
+        <div class="slider-range"><span>5</span><span>500</span></div>
+      </div>
+      <div class="slider-group">
+        <div class="slider-header"><span class="slider-label">Features your team actually uses</span><span class="slider-value" id="v_usage">${state.usage}%</span></div>
+        <input type="range" id="s_usage" min="5" max="100" step="5" value="${state.usage}" style="background:${sliderBg(state.usage,5,100)}">
+        <div class="slider-range"><span>5%</span><span>100%</span></div>
+      </div>
+      <div class="slider-group">
+        <div class="slider-header"><span class="slider-label">Annual customization / integration spend</span><span class="slider-value" id="v_cust">${fmt(state.customization)}</span></div>
+        <input type="range" id="s_cust" min="0" max="200000" step="5000" value="${state.customization}" style="background:${sliderBg(state.customization,0,200000)}">
+        <div class="slider-range"><span>${fmt(0)}</span><span>${fmt(200000)}</span></div>
+      </div>
+      <div>
+        <span class="slider-label">System complexity</span>
+        <div class="cx-grid">${CX.map(c=>`
+          <div class="cx-card${state.complexity===c.id?" selected":""}" data-cx="${c.id}">
+            <div class="cx-label">${c.label}</div><div class="cx-desc">${c.desc}</div>
+          </div>`).join("")}
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="calc">Calculate My Savings →</button>`;
+
+  $("back1").onclick=()=>{ state.step=0; render(); };
+
+  const wire=(sid,vid,key,mn,mx,f)=>{
+    const s=$(sid);
+    s.oninput=()=>{ state[key]=+s.value; $(vid).textContent=f?f(+s.value):s.value; s.style.background=sliderBg(+s.value,mn,mx); };
+  };
+  wire("s_cost","v_cost","annualCost",20000,1000000,fmt);
+  wire("s_seats","v_seats","seats",5,500);
+  wire("s_usage","v_usage","usage",5,100,v=>v+"%");
+  wire("s_cust","v_cust","customization",0,200000,fmt);
+
+  app.querySelectorAll(".cx-card").forEach(el=>el.onclick=()=>{ state.complexity=el.dataset.cx; render(); });
+  $("calc").onclick=()=>{ state.step=2; render(); };
+}
+
+function calc(){
+  const cx=CX.find(c=>c.id===state.complexity);
+  const build=Math.round(80000*cx.mult+state.annualCost*0.15);
+  const maint=Math.round(build*0.12);
+  const yrs=[1,2,3,4,5];
+  const saas=yrs.map(y=>Math.round(state.annualCost*y*Math.pow(1.08,y-1)+state.customization));
+  const custom=yrs.map(y=>Math.round(build+maint*y));
+  const beY=yrs.find((y,i)=>custom[i]<saas[i])||">5";
+  return { build, maint, saas, custom, beY, s3:saas[2]-custom[2], s5:saas[4]-custom[4], max:Math.max(...saas,...custom) };
+}
+
+function renderResults(){
+  const r=calc();
+  const t=TOOLS.find(x=>x.id===state.tool);
+  const cxLabel=CX.find(c=>c.id===state.complexity).label;
+  const includes=["Workflow audit & discovery","Architecture & system design","Full development (8–16 weeks)","AI capabilities built in","Data migration from existing tool","User training & documentation","Full source code ownership","3 months post-launch support"];
+
+  let barsHTML="";
+  [1,2,3,4,5].forEach((y,i)=>{
+    const sv=r.saas[i]-r.custom[i];
+    const sp=(r.saas[i]/r.max*100);
+    const cp=(r.custom[i]/r.max*100);
+    barsHTML+=`
+    <div class="year-block">
+      <div class="year-header">
+        <span class="year-label">Year ${y}</span>
+        <span class="year-saving" style="color:${sv>0?"#34d399":"#fbbf24"}">${sv>0?"Save "+fmt(sv):"+"+fmt(Math.abs(sv))+" (investment)"}</span>
+      </div>
+      <div class="bar-row"><span class="bar-type">SaaS</span><div class="bar-track"><div class="bar-fill bar-saas" style="width:${sp}%"><span>${fmt(r.saas[i])}</span></div></div></div>
+      <div class="bar-row"><span class="bar-type">Custom</span><div class="bar-track"><div class="bar-fill bar-custom" style="width:${cp}%"><span>${fmt(r.custom[i])}</span></div></div></div>
+    </div>`;
+  });
+
+  app.innerHTML=`
+    <button class="back-btn" id="back2">← Adjust inputs</button>
+    <div class="step-bar"><div class="step-active"></div><div class="step-active"></div></div>
+    <span class="step-label">Results</span>
+    <h2>Your Build vs. Buy Analysis</h2>
+    <p class="sub2">${t.icon} ${t.label} replacement · ${state.seats} users · ${cxLabel} complexity</p>
+
+    <div class="hero-card"><div class="hero-grid">
+      <div><div class="hero-label">Estimated build cost</div><div class="hero-val">${fmt(r.build)}</div><div class="hero-sub">one-time investment</div></div>
+      <div><div class="hero-label">Break-even</div><div class="hero-val text-green">Year ${r.beY}</div><div class="hero-sub">vs. continued SaaS</div></div>
+      <div><div class="hero-label">3-year savings</div><div class="hero-val text-green">${fmt(r.s3)}</div><div class="hero-sub">5yr: ${fmt(r.s5)}</div></div>
+    </div></div>
+
+    <div class="panel">
+      <h3>Total Cost of Ownership</h3>
+      <p style="font-size:12px;color:#6b7280;margin-bottom:20px">SaaS assumes 8% annual price increase. Custom includes ${fmt(r.maint)}/yr maintenance.</p>
+      ${barsHTML}
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(239,68,68,.7)"></div>Keep SaaS (cumulative)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(99,102,241,.7)"></div>Custom build (cumulative)</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom:16px">What's included in the custom build estimate</h3>
+      <div class="includes-grid">${includes.map(x=>`<div class="includes-item"><span class="check">✓</span>${x}</div>`).join("")}</div>
+    </div>
+
+    <div class="cta-card">
+      <h3>These are estimates. Want real numbers?</h3>
+      <p>Our Build vs. Buy assessment takes 1–2 weeks and gives you a detailed, auditable comparison. If you proceed with us, 100% of the assessment fee is credited to the project.</p>
+      <div class="cta-buttons">
+        <a href="mailto:hello@indigo.si?subject=Build%20vs%20Buy%20Assessment&body=I%20used%20your%20ROI%20calculator%20and%20I'm%20interested%20in%20a%20detailed%20assessment." class="btn-white">Book a Free Assessment</a>
+        <button class="btn btn-ghost" id="adjust" style="width:auto;padding:12px 24px;font-size:15px">Adjust My Inputs</button>
+      </div>
+    </div>
+    <div class="footer-text">Estimates based on Indigo Labs project data from 50+ enterprise builds. Actual costs depend on specific requirements.<br>© 2026 Indigo Labs · indigo.si</div>`;
+
+  $("back2").onclick=()=>{ state.step=1; render(); };
+  $("adjust").onclick=()=>{ state.step=1; render(); };
+}
+
+render();
+</script>
+</body>
+</html>
